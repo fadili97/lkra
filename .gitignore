@@ -1,0 +1,9 @@
+# Seuls les fichiers du site sont publiés. Tout le reste reste local,
+# en particulier outils/cle-privee.json (clé de signature des licences).
+/*
+!/.gitignore
+!/index.html
+!/style.css
+!/app.js
+!/engine.js
+!/cle-publique.js

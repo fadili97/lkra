@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lkra — vos loyers suivis, vos quittances en un clic</title>
+<meta name="description" content="Pour les propriétaires au Maroc : suivi des loyers, quittances, relances des impayés, révision légale du loyer (loi 67-12) et bilan annuel des revenus fonciers.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre">
+  <div class="marque">
+    <span class="logo" aria-hidden="true">ك</span>
+    <div><strong>Lkra</strong><small>Vos loyers suivis, vos quittances en un clic.</small></div>
+  </div>
+  <div class="actions">
+    <button data-a="bail" class="primaire">+ Bail</button>
+    <button data-a="bailleur">Mes infos</button>
+    <button data-a="pro" id="btnPro" class="pro">Passer en Pro</button>
+  </div>
+</header>
+
+<main>
+  <section id="kpis" class="kpis"></section>
+  <section id="baux"></section>
+  <section id="bilan"></section>
+  <p class="mentions">
+    Règles reprises de la loi n° 67-12 sur les baux d'habitation et à usage professionnel (révision : art. 32 et 34 ; impayés : art. 22 et suivants) et du Code général des impôts.
+    Calculs et modèles indicatifs, sans valeur de conseil juridique ou fiscal. Les baux commerciaux (loi 49-16) ne sont pas couverts.
+    Vos données restent dans ce navigateur : rien n'est envoyé sur un serveur. Pensez à la sauvegarde (« Mes infos »).
+    <button class="lien" data-a="effacer">Tout effacer</button>
+  </p>
+</main>
+
+<dialog id="dlgBail">
+  <form id="formBail">
+    <h3 id="titreBail">Nouveau bail</h3>
+    <input type="hidden" name="ref">
+    <div class="duo">
+      <label>Bien loué <input name="bien" placeholder="Appartement Hay Salam" required autocomplete="off"></label>
+      <label>Usage <select name="usage"><option value="habitation">Habitation</option><option value="professionnel">Professionnel</option></select></label>
+    </div>
+    <label>Adresse du bien <input name="adresse" autocomplete="off"></label>
+    <div class="duo">
+      <label>Locataire <input name="locataire" required autocomplete="off"></label>
+      <label>WhatsApp du locataire <input name="tel" inputmode="tel" placeholder="06…" autocomplete="off"></label>
+    </div>
+    <div class="duo">
+      <label>CIN du locataire <input name="cin" autocomplete="off"></label>
+      <label>Début du bail <input name="debut" type="date" required></label>
+    </div>
+    <div class="duo">
+      <label>Loyer mensuel (DH) <input name="loyer" inputmode="decimal" required autocomplete="off"></label>
+      <label>Charges mensuelles (DH) <input name="charges" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <div class="duo">
+      <label>Jour de paiement <input name="jour" inputmode="numeric" placeholder="5" autocomplete="off"></label>
+      <label>Caution reçue (DH) <input name="caution" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <div class="duo">
+      <label>Suivre les loyers depuis <input name="suivi" type="month" placeholder="AAAA-MM"></label>
+      <label id="champFin">Départ du locataire <input name="fin" type="date"></label>
+    </div>
+    <p class="aide">Les mois antérieurs au suivi sont tenus pour réglés. La caution est plafonnée à deux mois de loyer (loi 67-12, art. 20).</p>
+    <p class="erreur" id="errBail"></p>
+    <div class="pied">
+      <button type="button" data-a="supprimerBail" id="btnSupprimer" class="danger">Supprimer</button>
+      <span class="pousse"></span>
+      <button type="button" data-a="fermer">Annuler</button><button class="primaire">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPaiement">
+  <form id="formPaiement">
+    <h3 id="titrePaiement">Encaisser</h3>
+    <div class="duo">
+      <label>Montant reçu (DH) <input name="montant" inputmode="decimal" required autocomplete="off"></label>
+      <label>Date <input name="date" type="date" required></label>
+    </div>
+    <label>Mode <select name="mode"><option>Espèces</option><option>Virement</option><option>Chèque</option><option>Versement</option></select></label>
+    <p class="erreur" id="errPaiement"></p>
+    <div class="pied"><button type="button" data-a="fermer">Annuler</button><button class="primaire">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgBailleur">
+  <form id="formBailleur">
+    <h3>Mes infos</h3>
+    <p class="aide">Elles signent vos quittances et vos courriers.</p>
+    <div class="duo">
+      <label>Nom du bailleur <input name="nom" autocomplete="off"></label>
+      <label>CIN <input name="cin" autocomplete="off"></label>
+    </div>
+    <div class="duo">
+      <label>Adresse <input name="adresse" autocomplete="off"></label>
+      <label>Ville <input name="ville" autocomplete="off"></label>
+    </div>
+    <div class="duo">
+      <label>Téléphone <input name="tel" autocomplete="off"></label>
+      <label>RIB à rappeler dans les relances <input name="rib" autocomplete="off"></label>
+    </div>
+    <div class="pied"><button type="button" data-a="fermer">Annuler</button><button class="primaire">Enregistrer</button></div>
+  </form>
+  <hr>
+  <p class="aide"><b>Sauvegarde.</b> Vos données sont dans ce navigateur seulement. Téléchargez une copie régulièrement, ou pour changer d'appareil.</p>
+  <div class="pied gauche"><button data-a="exporter">Télécharger la sauvegarde</button><button data-a="restaurer">Restaurer une sauvegarde</button></div>
+  <input type="file" id="fichier" accept=".json,application/json" hidden>
+</dialog>
+
+<dialog id="dlgDoc" class="large">
+  <h3 id="titreDoc"></h3>
+  <div class="onglets" id="niveaux">
+    <button data-a="niveau" data-n="1">1 · Rappel courtois</button>
+    <button data-a="niveau" data-n="2">2 · Relance ferme</button>
+    <button data-a="niveau" data-n="3">3 · Mise en demeure <span class="etiquette">Pro</span></button>
+  </div>
+  <input id="objetDoc" aria-label="Objet">
+  <textarea id="texteDoc" rows="15" aria-label="Texte"></textarea>
+  <p class="aide" id="aideDoc"></p>
+  <div class="pied">
+    <button data-a="fermer">Fermer</button>
+    <button data-a="copier">Copier</button>
+    <button data-a="imprimer">Imprimer / PDF</button>
+    <button class="primaire" data-a="whatsapp" id="btnWhatsapp">Envoyer sur WhatsApp</button>
+  </div>
+</dialog>
+
+<dialog id="dlgRevision">
+  <form id="formRevision">
+    <h3>Réviser le loyer</h3>
+    <div class="offre" id="infoRevision"></div>
+    <div class="duo">
+      <label>Nouveau loyer (DH) <input name="montant" inputmode="decimal" required autocomplete="off"></label>
+      <label>À compter du <input name="effet" type="date" required></label>
+    </div>
+    <p class="erreur" id="errRevision"></p>
+    <div class="pied">
+      <button type="button" data-a="fermer">Annuler</button>
+      <button type="button" data-a="lettreRevision">Lettre au locataire <span class="etiquette">Pro</span></button>
+      <button class="primaire">Appliquer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPro">
+  <h3>Lkra Pro</h3>
+  <div id="corpsPro"></div>
+  <label>Clé de licence <textarea id="cleLicence" rows="3" placeholder="LK1.…"></textarea></label>
+  <p class="erreur" id="errPro"></p>
+  <div class="pied"><button data-a="fermer">Fermer</button><button class="primaire" data-a="activer">Activer</button></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+<div id="impression"></div>
+
+<script src="cle-publique.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
